@@ -1,0 +1,60 @@
+<div class="stt-container">
+  <header class="stt-header">
+    <h1>Speech to Text</h1>
+    <p class="subtitle">Azure AI Speech Service — Real-time Transcription</p>
+  </header>
+
+  <div class="controls">
+    <div class="language-select">
+      <label for="language">Language</label>
+      <select id="language" [value]="selectedLanguage()" (change)="onLanguageChange($event)" [disabled]="speechService.isListening()">
+        @for (lang of languages; track lang.code) {
+          <option [value]="lang.code">{{ lang.label }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="buttons">
+      @if (!speechService.isListening()) {
+        <button class="btn btn-start" (click)="start()" [disabled]="speechService.status() === 'starting'">
+          <span class="icon">🎙️</span>
+          {{ speechService.status() === 'starting' ? 'Starting...' : 'Start Listening' }}
+        </button>
+      } @else {
+        <button class="btn btn-stop" (click)="stop()">
+          <span class="icon">⏹️</span>
+          Stop Listening
+        </button>
+      }
+      <button class="btn btn-clear" (click)="speechService.clearTranscript()" [disabled]="speechService.isListening()">
+        Clear
+      </button>
+    </div>
+  </div>
+
+  @if (speechService.status() === 'listening') {
+    <div class="listening-indicator">
+      <span class="pulse"></span>
+      Listening...
+    </div>
+  }
+
+  @if (speechService.errorMessage(); as errorMsg) {
+    <div class="error-banner">
+      {{ errorMsg }}
+    </div>
+  }
+
+  <div class="transcript-panel">
+    <h2>Transcript</h2>
+    <div class="transcript-content">
+      <span class="final-text">{{ speechService.finalText() }}</span>
+      @if (speechService.interimText(); as interim) {
+        <span class="interim-text">{{ interim }}</span>
+      }
+      @if (!speechService.finalText() && !speechService.interimText()) {
+        <span class="placeholder">Your transcribed text will appear here...</span>
+      }
+    </div>
+  </div>
+</div>
